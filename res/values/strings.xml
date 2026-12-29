@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">Home Assist Fix</string>
+    <string name="description">Use the default assistant when Circle to Search is off and Home is held.</string>
+</resources>
