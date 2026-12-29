@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">Home Assist Fix Trace</string>
+    <string name="description">Log Home and assistant events without changing their behavior.</string>
+</resources>
