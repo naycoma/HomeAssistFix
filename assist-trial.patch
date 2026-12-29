@@ -1,0 +1,21 @@
+--- a/packages/SystemUI/src/com/android/systemui/assist/AssistManager.java
++++ b/packages/SystemUI/src/com/android/systemui/assist/AssistManager.java
+@@ -363,7 +363,17 @@
+         }
+ 
+         int invocationType = args.getInt(INVOCATION_TYPE_KEY);
+-        return shouldOverrideAssist(invocationType);
++        if (!shouldOverrideAssist(invocationType)) {
++            return false;
++        }
++        if (invocationType != INVOCATION_TYPE_HOME_BUTTON_LONG_PRESS) {
++            return true;
++        }
++        final boolean enabledByDefault = mContext.getResources().getBoolean(
++                com.android.internal.R.bool.config_searchAllEntrypointsEnabledDefault);
++        return Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                Settings.Secure.SEARCH_ALL_ENTRYPOINTS_ENABLED, enabledByDefault ? 1 : 0,
++                mUserTracker.getUserId()) != 0;
+     }
+ 
+     /** @return true if the invocation type should be handled by LauncherProxy instead of SysUI. */
