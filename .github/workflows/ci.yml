@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test and build both modules
+        run: ./ci/build.sh
+      - name: Check release versioning
+        run: |
+          ./build.sh v1.2.3
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/homeassistfix-unsigned.apk \
+            | grep -F "versionCode='1002004' versionName='1.2.3'"

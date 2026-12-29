@@ -3,6 +3,17 @@ set -euo pipefail
 sdk=${ANDROID_HOME:?}
 bt=${BUILD_TOOLS:-$sdk/build-tools/35.0.0}
 android=$sdk/platforms/android-35/android.jar
+version_args=()
+if [[ $# -ne 0 ]]; then
+    # Fixed-width components preserve Android update ordering across releases.
+    component='(0|[1-9][0-9]{0,2})'
+    if [[ $# != 1 || ! $1 =~ ^v${component}\.${component}\.${component}$ ]]; then
+        echo 'Expected vMAJOR.MINOR.PATCH (0..999 per component, no leading zeros)' >&2
+        exit 2
+    fi
+    code=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3] + 1))
+    version_args=(--replace-version --version-code "$code" --version-name "${1#v}")
+fi
 cd "$(dirname "$0")"
 ./test.sh
 cd build
@@ -29,7 +40,7 @@ for mode in homeassistfix homeassistfix-trace; do
     javac --release 8 -classpath "$android:api.jar" -d "$out/classes" ../src/Policy.java "$source"
     "$bt/d8" --min-api 35 --lib "$android" --classpath api.jar --output "$out" \
         "$out"/classes/dev/naycoma/homeassistfix/*.class
-    "$bt/aapt" package -f -M ../AndroidManifest.xml "${resources[@]}" -A "$assets" \
+    "$bt/aapt" package -f "${version_args[@]}" -M ../AndroidManifest.xml "${resources[@]}" -A "$assets" \
         -I "$android" -F "$out/unsigned.apk"
     (cd "$out" && "$bt/aapt" add unsigned.apk classes.dex)
     "$bt/zipalign" -f 4 "$out/unsigned.apk" "$out/aligned.apk"

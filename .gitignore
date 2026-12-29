@@ -5,3 +5,5 @@
 *.idsig
 local.properties
 /.local/
+*.p12
+*.pfx
